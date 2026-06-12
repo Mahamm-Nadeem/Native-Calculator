@@ -1,64 +1,86 @@
-// State Evaluation Machine Mechanics
+// Calculator State Variables
 let currentInput = '0';
 let runningExpression = '';
-let shouldResetInput = false;
+let shouldResetDisplay = false;
 
-const inputView = document.getElementById('input-view');
-const expressionView = document.getElementById('expression-view');
-const sciPad = document.getElementById('scientific-pad');
-const toggleSciBtn = document.getElementById('toggle-sci-btn');
+// DOM Elements
+const inputDisplay = document.getElementById('current-input');
+const expressionDisplay = document.getElementById('expression');
+const scientificPad = document.getElementById('scientific-pad');
+const scientificToggle = document.getElementById('scientific-toggle');
+const equalsBtn = document.getElementById('equals');
 
-// Toggle Scientific Extension Block Array
-toggleSciBtn.addEventListener('click', () => {
-    sciPad.classList.toggle('hidden');
-    toggleSciBtn.textContent = sciPad.classList.contains('hidden') ? 'Scientific Mode' : 'Standard Mode';
+// Toggle Scientific Mode visibility
+scientificToggle.addEventListener('click', () => {
+    scientificPad.classList.toggle('hidden');
+    if (scientificPad.classList.contains('hidden')) {
+        scientificToggle.textContent = 'Scientific Mode';
+    } else {
+        scientificToggle.textContent = 'Standard Mode';
+    }
 });
 
-// Bind Click Interceptors to Button Matrices
-document.querySelectorAll('.btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        if (btn.classList.contains('digit')) handleDigit(btn.dataset.val);
-        if (btn.classList.contains('operator')) handleOperator(btn.dataset.val);
-        if (btn.classList.contains('system')) handleSystem(btn.dataset.action);
-        if (btn.classList.contains('command')) handleScientific(btn.dataset.action);
+// Attach event listeners to all buttons
+document.querySelectorAll('.btn').forEach(button => {
+    button.addEventListener('click', () => {
+        if (button.classList.contains('num-btn')) {
+            handleNumber(button.dataset.val);
+        } else if (button.classList.contains('operator-btn')) {
+            handleOperator(button.dataset.val);
+        } else if (button.classList.contains('clear-btn') || button.classList.contains('backspace-btn')) {
+            handleSystem(button.dataset.action);
+        } else if (button.classList.contains('sci-btn')) {
+            handleScientific(button.dataset.action);
+        }
     });
 });
 
-document.getElementById('evaluate-target').addEventListener('click', evaluateExpression);
+equalsBtn.addEventListener('click', calculateResult);
 
-function handleDigit(val) {
-    if (shouldResetInput) { 
-        currentInput = ''; 
-        shouldResetInput = false; 
+// Process number keys and decimals
+function handleNumber(value) {
+    if (shouldResetDisplay) {
+        currentInput = '';
+        shouldResetDisplay = false;
     }
-    // Prevent cascading floating points
-    if (val === '.' && currentInput.includes('.')) return;
-    if (currentInput === '0' && val !== '.') currentInput = '';
-    
-    currentInput += val;
+
+    // Stop users from entering multiple decimal points
+    if (value === '.' && currentInput.includes('.')) return;
+
+    // Overwrite initial 0 value unless entering a float decimal
+    if (currentInput === '0' && value !== '.') {
+        currentInput = value;
+    } else {
+        currentInput += value;
+    }
+
     updateDisplay();
 }
 
+// Process math operations (+, -, *, /)
 function handleOperator(op) {
-    if (shouldResetInput) shouldResetInput = false;
-    const lastChar = runningExpression.slice(-1);
+    if (shouldResetDisplay) shouldResetDisplay = false;
+
+    const lastCharacter = runningExpression.slice(-1);
     
-    // Switch operational sign if users change their input mind mid-calculation sequence
-    if (['+', '-', '*', '/'].includes(lastChar) && !currentInput) {
+    // If an operator was clicked right after another operator, switch them
+    if (['+', '-', '*', '/'].includes(lastCharacter) && !currentInput) {
         runningExpression = runningExpression.slice(0, -1) + op;
     } else {
         runningExpression += currentInput + op;
     }
+
     currentInput = '0';
-    shouldResetInput = true;
+    shouldResetDisplay = true;
     updateDisplay();
 }
 
+// Process Clear and Backspace requests
 function handleSystem(action) {
     if (action === 'clear') {
-        currentInput = '0'; 
-        runningExpression = ''; 
-        shouldResetInput = false;
+        currentInput = '0';
+        runningExpression = '';
+        shouldResetDisplay = false;
     } else if (action === 'backspace') {
         if (currentInput.length > 1) {
             currentInput = currentInput.slice(0, -1);
@@ -69,71 +91,84 @@ function handleSystem(action) {
     updateDisplay();
 }
 
+// Scientific Operations
 function handleScientific(action) {
-    let val = parseFloat(currentInput);
-    if (isNaN(val)) return;
+    let numericalValue = parseFloat(currentInput);
+    if (isNaN(numericalValue)) return;
 
-    switch(action) {
-        case 'sqrt': 
-            if(val < 0) { 
-                currentInput = 'Error'; 
-            } else { 
-                currentInput = Math.sqrt(val).toString(); 
-            } 
+    switch (action) {
+        case 'sqrt':
+            if (numericalValue < 0) {
+                currentInput = 'Error';
+            } else {
+                currentInput = Math.sqrt(numericalValue).toString();
+            }
             break;
-        case 'pow': 
-            runningExpression += currentInput + '**'; 
-            shouldResetInput = true; 
-            currentInput = '0'; 
+        case 'pow':
+            runningExpression += currentInput + '**';
+            currentInput = '0';
+            shouldResetDisplay = true;
             break;
-        case 'percentage': 
-            currentInput = (val / 100).toString(); 
+        case 'percentage':
+            currentInput = (numericalValue / 100).toString();
             break;
-        case 'pi': 
-            currentInput = Math.PI.toString(); 
+        case 'pi':
+            currentInput = Math.PI.toString();
             break;
     }
     updateDisplay();
 }
 
-function evaluateExpression() {
-    if (!runningExpression && !shouldResetInput) return;
-    let evaluationTarget = runningExpression + currentInput;
-    
+// Evaluate Expression
+function calculateResult() {
+    if (!runningExpression && !shouldResetDisplay) return;
+
+    let fullExpression = runningExpression + currentInput;
+
     try {
-        // Enforce division by zero structural exception isolation handler
-        if (evaluationTarget.includes('/0')) { 
-            throw new Error('DivZero'); 
+        // Fix for dividing by zero error
+        if (fullExpression.includes('/0')) {
+            throw new Error('DivZero');
         }
-        
-        let result = eval(evaluationTarget);
+
+        let result = eval(fullExpression);
         if (!isFinite(result)) throw new Error('Invalid');
-        
-        // Normalize rounding anomalies securely 
+
+        // Round results cleanly to prevent floating point inaccuracies
         result = Math.round(result * 100000000) / 100000000;
-        
-        expressionView.textContent = evaluationTarget + ' =';
+
+        expressionDisplay.textContent = fullExpression + ' =';
         currentInput = result.toString();
         runningExpression = '';
-        shouldResetInput = true;
-    } catch (err) {
-        currentInput = err.message === 'DivZero' ? 'Cannot divide by 0' : 'Error';
+        shouldResetDisplay = true;
+    } catch (error) {
+        if (error.message === 'DivZero') {
+            currentInput = 'Cannot divide by 0';
+        } else {
+            currentInput = 'Error';
+        }
         runningExpression = '';
-        shouldResetInput = true;
+        shouldResetDisplay = true;
     }
     updateDisplay();
 }
 
 function updateDisplay() {
-    inputView.textContent = currentInput;
-    expressionView.textContent = runningExpression;
+    inputDisplay.textContent = currentInput;
+    expressionDisplay.textContent = runningExpression;
 }
 
-// Map Hardware Physical Desktop Keys Interceptors directly to layout
-document.addEventListener('keydown', (e) => {
-    if ((e.key >= '0' && e.key <= '9') || e.key === '.') handleDigit(e.key);
-    if (['+', '-', '*', '/'].includes(e.key)) handleOperator(e.key);
-    if (e.key === 'Enter' || e.key === '=') evaluateExpression();
-    if (e.key === 'Backspace') handleSystem('backspace');
-    if (e.key === 'Escape') handleSystem('clear');
+// Keyboard Support
+document.addEventListener('keydown', (event) => {
+    if ((event.key >= '0' && event.key <= '9') || event.key === '.') {
+        handleNumber(event.key);
+    } else if (['+', '-', '*', '/'].includes(event.key)) {
+        handleOperator(event.key);
+    } else if (event.key === 'Enter' || event.key === '=') {
+        calculateResult();
+    } else if (event.key === 'Backspace') {
+        handleSystem('backspace');
+    } else if (event.key === 'Escape') {
+        handleSystem('clear');
+    }
 });

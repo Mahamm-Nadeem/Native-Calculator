@@ -1,130 +1,156 @@
-/* Color Palette Mapping from Your Design Screenshot */
+/* Custom properties matching the dark UI palette exactly */
+:root {
+    --bg-main: #0b0f19;
+    --bg-calculator: #1c2333;
+    --bg-screen: #090d16;
+    --bg-btn-num: #2d374d;
+    --bg-btn-operator: #4d4ae6;
+    --bg-btn-system: #3b455c;
+    --bg-btn-equal: #6bbd87;
+    --text-white: #ffffff;
+    --text-muted: #4b5563;
+    --text-danger: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 body {
-    background: #0b0f19;
+    background-color: var(--bg-main);
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    margin: 0;
-    font-family: system-ui, -apple-system, sans-serif;
 }
 
-.calculator-card {
-    background: #1c2333;
-    padding: 1.75rem;
+/* Main Calculator Body */
+.calculator {
+    background-color: var(--bg-calculator);
+    width: 100%;
+    max-width: 350px;
+    padding: 25px;
     border-radius: 28px;
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
-    width: 350px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 15px;
 }
 
-/* Rounded Dark Input Display Window */
-.display-pane {
-    background: #090d16;
-    padding: 1.5rem;
+/* Dark Input Display Window */
+.screen {
+    background-color: var(--bg-screen);
+    padding: 20px;
     border-radius: 20px;
     text-align: right;
-    min-height: 100px;
+    min-height: 110px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
 }
 
-.expression-line {
-    color: #4b5563;
+.expression-display {
+    color: var(--text-muted);
     font-size: 1rem;
     min-height: 1.4rem;
     word-break: break-all;
-    margin-bottom: 0.25rem;
+    margin-bottom: 5px;
 }
 
-.input-line {
-    color: #ffffff;
-    font-size: 2.5rem;
+.input-display {
+    color: var(--text-white);
+    font-size: 2.3rem;
     font-weight: 500;
     word-break: break-all;
 }
 
-.mode-switch-row {
+/* Mode Button Configuration */
+.toggle-container {
     display: flex;
     justify-content: flex-end;
 }
 
-.utility-btn {
-    background: #283146;
+.mode-btn {
+    background-color: #283146;
     color: #9ca3af;
     border: none;
-    padding: 0.5rem 1rem;
+    padding: 6px 12px;
     border-radius: 10px;
     cursor: pointer;
     font-size: 0.85rem;
-    transition: background 0.2s;
+    transition: background 0.2s ease;
 }
 
-.utility-btn:hover {
-    background: #34405a;
+.mode-btn:hover {
+    background-color: #34405a;
 }
 
-/* Clean Grid System Alignment Matrix */
-.grid-pad {
+/* System Grid Alignment Matrix */
+.buttons-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.85rem;
+    gap: 12px;
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
-/* Dynamic Button States */
+/* General Button Base */
 .btn {
     border: none;
-    padding: 1.2rem;
-    font-size: 1.4rem;
+    padding: 18px;
+    font-size: 1.35rem;
     font-weight: 600;
     border-radius: 16px;
     cursor: pointer;
-    background: #2d374d;
-    color: #ffffff;
-    transition: background 0.15s, transform 0.05s;
+    background-color: var(--bg-btn-num);
+    color: var(--text-white);
+    transition: background 0.15s ease, transform 0.05s ease;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.btn:active { 
-    transform: scale(0.95); 
+.btn:active {
+    transform: scale(0.96);
 }
 
-/* Color Code Overrides Match Your UI Exactly */
-.btn.operator { 
-    background: #4d4ae6; 
-    color: #ffffff; 
+/* Layout Assignments Colors */
+.operator-btn {
+    background-color: var(--bg-btn-operator);
 }
 
-.btn.operator:hover { 
-    background: #5f5ce9; 
+.operator-btn:hover {
+    background-color: #5f5ce9;
 }
 
-.btn.system { 
-    background: #3b455c; 
+.clear-btn, .backspace-btn {
+    background-color: var(--bg-btn-system);
 }
 
-.btn.action-eval { 
-    background: #6bbd87; 
-    color: #ffffff;
+.clear-btn {
+    color: var(--text-danger);
 }
 
-.btn.action-eval:hover {
-    background: #7ccb98;
+.equal-btn {
+    background-color: var(--bg-btn-equal);
 }
 
-/* Horizontal Double-Column Layout Strategy */
-.structural-double { 
-    grid-column: span 2; 
+.equal-btn:hover {
+    background-color: #7ccb98;
 }
 
-.text-danger { 
-    color: #ef4444 !important; 
+.sci-btn {
+    background-color: #232a3d;
+    font-size: 1.2rem;
+}
+
+/* Spans the zero across two grid columns */
+.double-width {
+    grid-column: span 2;
 }

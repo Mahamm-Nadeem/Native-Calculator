@@ -3,52 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engineered Web Calculator</title>
+    <title>JavaScript Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="calculator-card">
-        <div class="display-pane">
-            <div id="expression-view" class="expression-line"></div>
-            <div id="input-view" class="input-line">0</div>
+
+    <div class="calculator">
+        <div class="screen">
+            <div id="expression" class="expression-display"></div>
+            <div id="current-input" class="input-display">0</div>
         </div>
         
-        <div class="mode-switch-row">
-            <button id="toggle-sci-btn" class="utility-btn">Scientific Mode</button>
+        <div class="toggle-container">
+            <button id="scientific-toggle" class="mode-btn">Scientific Mode</button>
         </div>
 
-        <div id="scientific-pad" class="grid-pad hidden">
-            <button class="btn command" data-action="sqrt">√</button>
-            <button class="btn command" data-action="pow">x^y</button>
-            <button class="btn command" data-action="percentage">%</button>
-            <button class="btn command" data-action="pi">π</button>
+        <div id="scientific-pad" class="buttons-grid hidden">
+            <button class="btn sci-btn" data-action="sqrt">√</button>
+            <button class="btn sci-btn" data-action="pow">x^y</button>
+            <button class="btn sci-btn" data-action="percentage">%</button>
+            <button class="btn sci-btn" data-action="pi">π</button>
         </div>
 
-        <div class="grid-pad standard-pad">
-            <button class="btn system text-danger" data-action="clear">C</button>
-            <button class="btn system" data-action="backspace">⌫</button>
-            <button class="btn operator" data-val="/">÷</button>
-            <button class="btn operator" data-val="*">×</button>
+        <div class="buttons-grid">
+            <button class="btn clear-btn" data-action="clear">C</button>
+            <button class="btn backspace-btn" data-action="backspace">⌫</button>
+            <button class="btn operator-btn" data-val="/">÷</button>
+            <button class="btn operator-btn" data-val="*">×</button>
 
-            <button class="btn digit" data-val="7">7</button>
-            <button class="btn digit" data-val="8">8</button>
-            <button class="btn digit" data-val="9">9</button>
-            <button class="btn operator" data-val="-">-</button>
+            <button class="btn num-btn" data-val="7">7</button>
+            <button class="btn num-btn" data-val="8">8</button>
+            <button class="btn num-btn" data-val="9">9</button>
+            <button class="btn operator-btn" data-val="-">-</button>
 
-            <button class="btn digit" data-val="4">4</button>
-            <button class="btn digit" data-val="5">5</button>
-            <button class="btn digit" data-val="6">6</button>
-            <button class="btn operator" data-val="+">+</button>
+            <button class="btn num-btn" data-val="4">4</button>
+            <button class="btn num-btn" data-val="5">5</button>
+            <button class="btn num-btn" data-val="6">6</button>
+            <button class="btn operator-btn" data-val="+">+</button>
 
-            <button class="btn digit" data-val="1">1</button>
-            <button class="btn digit" data-val="2">2</button>
-            <button class="btn digit" data-val="3">3</button>
-            <button class="btn action-eval" id="evaluate-target">=</button>
+            <button class="btn num-btn" data-val="1">1</button>
+            <button class="btn num-btn" data-val="2">2</button>
+            <button class="btn num-btn" data-val="3">3</button>
+            <button class="btn equal-btn" id="equals">=</button>
 
-            <button class="btn digit structural-double" data-val="0">0</button>
-            <button class="btn digit" data-val=".">.</button>
+            <button class="btn num-btn double-width" data-val="0">0</button>
+            <button class="btn num-btn" data-val=".">.</button>
         </div>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
